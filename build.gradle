@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id("io.freefair.lombok") version "9.5.0"
+}
+
+group = 'andrades'
+version = '0.0.1-SNAPSHOT'
+description = 'budgeting'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation platform("org.springframework.ai:spring-ai-bom:2.0.0")
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    implementation 'org.springframework.ai:spring-ai-openai'
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+
+    // Biblioteca oficial do Google para síntese de voz (Text-to-Speech)
+    implementation 'org.springframework.ai:spring-ai-starter-model-google-genai'
+    implementation 'com.google.cloud:google-cloud-texttospeech'
+    implementation platform('com.google.cloud:libraries-bom:26.40.0')
+
+    compileOnly("org.projectlombok:lombok:1.18.46")
+    annotationProcessor("org.projectlombok:lombok:1.18.46")
+
+    testCompileOnly("org.projectlombok:lombok:1.18.46")
+    testAnnotationProcessor("org.projectlombok:lombok:1.18.46")
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Força o Gradle a usar uma versão moderna do gRPC em todo o projeto,
+// resolvendo o conflito entre o Spring AI e o Google Cloud TTS.
+configurations.all {
+    resolutionStrategy.eachDependency { DependencyResolveDetails details ->
+        if (details.requested.group == 'io.grpc') {
+            details.useVersion '1.64.0'
+        }
+    }
+}
